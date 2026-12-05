@@ -23,7 +23,7 @@ Target Commit Hash: <FROZEN_SHA>
    - Choices: SymSpell-style fuzzy phrase index, Verhoeff/Luhn checks, multiprocessing by whole call (deterministic output), scikit-learn, FastAPI, SQLite.
 
 5. Invariants, Concurrency & Edge Conditions
-   - INV-1..INV-12, all passing in the 408-test suite (90.0% line coverage): total coverage, idempotency, order independence, determinism, zero false negatives on CRITICAL rules, monotonic severity, fail-closed, LLM cannot override rules, audit integrity, evidence validity, bounded state, masked PII not flagged. Hypothesis drives seeds, shuffles, duplicates and truncation.
+   - INV-1..INV-12, all passing in the 412-test suite (90.1% line coverage): total coverage, idempotency, order independence, determinism, zero false negatives on CRITICAL rules, monotonic severity, fail-closed, LLM cannot override rules, audit integrity, evidence validity, bounded state, masked PII not flagged. Hypothesis drives seeds, shuffles, duplicates and truncation.
    - Edge cases: empty and single-turn calls, customer-only speech, 3-hour calls, midnight crossing, IST versus other zones and DST, Devanagari, ASR confidence 0, fractional-lakh amounts, PII split across turns, duplicate call_ended, malformed events.
 
 6. Empirical Benchmarks & Performance Metrics

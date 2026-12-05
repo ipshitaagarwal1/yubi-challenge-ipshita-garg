@@ -1,6 +1,6 @@
 # Test summary
 
-408 tests, 0 failed, 0 skipped; line coverage 90.0% (branch coverage on).
+412 tests, 0 failed, 0 skipped; line coverage 90.1% (branch coverage on).
 
 | invariant | name | tests | result |
 |---|---|---|---|

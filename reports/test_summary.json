@@ -1,8 +1,8 @@
 {
- "tests": 408,
+ "tests": 412,
  "failed": 0,
  "skipped": 0,
- "line_coverage_percent": 90.0,
+ "line_coverage_percent": 90.1,
  "invariants": {
   "INV-1": {
    "name": "Total coverage",
