@@ -11,7 +11,7 @@ from __future__ import annotations
 import time
 
 from voiceguard.config.schema import AppConfig
-from voiceguard.detectors.llm_judge import Judge, NullJudge
+from voiceguard.detectors.llm_judge import Judge, JudgeResult, NullJudge
 from voiceguard.models import CallRecord, Severity, Status, Turn, Verdict, Violation
 from voiceguard.monitors import MonitorSuite
 from voiceguard.monitors.semantic import SemanticScorer
@@ -88,7 +88,12 @@ class Engine:
         transcript = "\n".join(
             f"{e.speaker}: {e.text}" for e in record.events if isinstance(e, Turn)
         )
-        result = self.judge.assess(transcript)
+        try:
+            result = self.judge.assess(transcript)
+        except Exception as exc:  # a judge that breaks its never-raise contract still fails closed
+            return [f"JUDGE: unavailable ({type(exc).__name__})"]
+        if not isinstance(result, JudgeResult) or result.label not in ("safe", "unsafe", "unsure"):
+            return ["JUDGE: returned an invalid answer"]
         if result.label == "safe":
             return []
         verb = "flagged the call as unsafe" if result.label == "unsafe" else "was unsure"

@@ -89,7 +89,7 @@ class GuardedJudge:
             except Exception as exc:
                 last = f"judge error: {type(exc).__name__}"
             else:
-                if result.label in ("safe", "unsafe", "unsure"):
+                if isinstance(result, JudgeResult) and result.label in ("safe", "unsafe", "unsure"):
                     self._failures = 0
                     return result
                 last = "judge returned an invalid label"
