@@ -103,3 +103,35 @@ what the phase built.*
   counted and reported as a review reason, so a 3-hour call cannot grow without limit.
 - **Honest numbers:** `make run` on the 2,000 sample calls takes about 2 s on 4 workers.
   Dependency installation (`uv sync --frozen`) is the only other cost in a fresh clone.
+
+### Phase 6: invariant suite INV-1..INV-12 and edge cases
+
+- **Why property-based tests:** each invariant is a statement about *all* inputs. Hypothesis
+  draws seeds, truncation points, duplicate counts and shuffles; the seeded generator makes
+  every counterexample reproducible. They complement, not replace, hand-written cases.
+- **INV-5 is not vacuous:** it iterates over the CRITICAL policies *in the live config* (a
+  newly added CRITICAL policy is covered automatically), forces a violation with the generator,
+  and asserts both detection and that more than 600 deterministic injections were made.
+  Semantic-only paraphrases are excluded by label and reported separately in Phase 7.
+- **INV-4 scope:** the canonical verdict excludes wall-clock latency; byte-identity is tested
+  across repeated runs, worker counts 1/2/4, a fresh in-process engine, and dataset
+  regeneration. A config change changes the stamped `config_hash`.
+- **INV-9 honesty:** the tests *drop the SQLite triggers first*, because an attacker with file
+  access can. Mutation, middle deletion, reordering, a forged row with a recomputed hash and
+  a hash-column edit are all caught internally. A full rewrite with every hash recomputed, or
+  tail truncation, is caught only against the externally published head and row count; one test
+  states exactly that limit.
+- **INV-11 method:** a deep-size walk over per-call monitor state (shared compiled tables
+  excluded) for 200 vs 20,000 turns must stay within 1.5x; the sink caps stored findings but
+  still counts suppressed ones; ingestor open calls never exceed `max_open_calls`; the reorder
+  buffer never exceeds its window; the normalisation cache is an LRU with a maximum size.
+  Limit: this measures Python object graphs, not process RSS.
+- **INV-12:** masked forms are generated with random last-4 digits across templates (English,
+  Hinglish, Devanagari) and must not fire P06, while a real card number next to a masked one
+  still must (the mask is not a blind spot).
+- **Bug found by the suite:** a judge returning a malformed answer crashed evaluation. Fixed in
+  both the guard and the engine (defence in depth); logged as audit row 19.
+- **Edge cases chosen deliberately:** window is `[start, end)` (08:00 allowed, 19:00 not); the
+  borrower's timezone is applied to the *instant* (DST gaps and the repeated hour resolve
+  correctly); a call is judged by its start time (`check_call_end: false`); PII split across two
+  *agent* turns is assembled, but never stitched across speakers.

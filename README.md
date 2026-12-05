@@ -1,7 +1,7 @@
 # VoiceGuard: AI Voice Agent Safety & Invariant Verification
 
-Yubi Engineering Campus Challenge, Problem 4. *(Work in progress: Phases 1-4 done; the engine, audit
-chain and `make run` pipeline are wired in Phase 5. The final README replaces this one.)*
+Yubi Engineering Campus Challenge, Problem 4. *(Work in progress: Phases 1-6 done: engine, audit chain,
+`make run` and the INV-1..INV-12 suite. The final README replaces this one.)*
 
 ## One-command run
 
@@ -20,7 +20,7 @@ pinned with hashes in `uv.lock`; install with `uv sync --frozen`.
 
 | Command | Purpose |
 |---|---|
-| `make run` | End-to-end audit (stub until Phase 5) |
+| `make run` | End-to-end audit of `data/sample` (about 2 s); verifies the audit chain |
 | `make test` | Tests + coverage |
 | `make lint` | ruff + mypy --strict |
 | `make sample` | Regenerate `data/sample` (deterministic, byte-identical) |
