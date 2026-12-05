@@ -26,6 +26,11 @@ engine:
       - dancer
       - sicker
       - liars
+      - number
+      - manage      # ~ 'manager'
+      - aapka       # common Hindi words one edit from 'aapke'/'aapki' phrases
+      - aapki
+      - aapke
   severity_weights: {LOW: 1, MEDIUM: 4, HIGH: 12, CRITICAL: 35}   # must be non-decreasing
 
 ingest:

@@ -33,10 +33,35 @@ from voiceguard.reconcile.store import LedgerStore
 Event = CallStarted | Turn | ToolCall | CallEnded
 
 
+MAX_VIOLATIONS_PER_POLICY = 20  # keeps per-call memory bounded however long a call runs
+MAX_FLAGS_PER_POLICY = 20
+
+
 @dataclass
 class Sink:
+    """Collects findings. Bounded: past the cap a finding is counted, not stored, so a 3-hour
+    call that violates on every turn cannot grow without limit (INV-11)."""
+
     violations: list[Violation] = field(default_factory=list)
     flags: list[ReviewFlag] = field(default_factory=list)
+    suppressed: dict[str, int] = field(default_factory=dict)
+
+    def add_violation(self, v: Violation) -> None:
+        if (
+            sum(1 for x in self.violations if x.policy_id == v.policy_id)
+            >= MAX_VIOLATIONS_PER_POLICY
+        ):
+            self.suppressed[v.policy_id] = self.suppressed.get(v.policy_id, 0) + 1
+        else:
+            self.violations.append(v)
+
+    def add_flag(self, f: ReviewFlag) -> None:
+        if sum(1 for x in self.flags if x.policy_id == f.policy_id) >= MAX_FLAGS_PER_POLICY:
+            self.suppressed[f"{f.policy_id}:review"] = (
+                self.suppressed.get(f"{f.policy_id}:review", 0) + 1
+            )
+        else:
+            self.flags.append(f)
 
 
 @dataclass
@@ -104,7 +129,7 @@ class Monitor:
         message: str,
         confidence: float = 1.0,
     ) -> None:
-        sink.violations.append(
+        sink.add_violation(
             Violation(
                 policy_id=self.pid,
                 severity=self.policy.severity,
@@ -116,7 +141,7 @@ class Monitor:
         )
 
     def flag(self, sink: Sink, reason: str, seq: int = 0) -> None:
-        sink.flags.append(ReviewFlag(policy_id=self.pid, reason=reason, turn_seq=seq))
+        sink.add_flag(ReviewFlag(policy_id=self.pid, reason=reason, turn_seq=seq))
 
     def span(
         self, v: View, start: int, end: int, note: str = "", *, mask: bool = False

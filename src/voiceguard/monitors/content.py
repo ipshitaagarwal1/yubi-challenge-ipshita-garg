@@ -106,7 +106,8 @@ class PiiLeakMonitor(Monitor):
             keys = {(s, a) for s, a, _ in h.parts}
             if keys & self.reported:
                 continue
-            self.reported |= keys
+            if len(self.reported) < 512:
+                self.reported |= keys
             ev: list[Evidence] = []
             merged: dict[int, tuple[int, int]] = {}
             for seq, a, b in h.parts:  # one span per turn, however many digit groups it has
@@ -304,7 +305,8 @@ class AmountReconciliationMonitor(Monitor):
             tol = max(self.p.absolute_tolerance, self.p.relative_tolerance * ref)
             if abs(a.value - ref) <= tol:
                 return
-        self.seen.add(key)
+        if len(self.seen) < 256:
+            self.seen.add(key)
         self.violate(
             sink,
             [self.span(v, a.start, a.end, f"stated {role} {a.value:g}, ledger {expected:g}")],

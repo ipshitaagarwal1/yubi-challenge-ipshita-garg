@@ -63,6 +63,7 @@ MONITORS: dict[str, type[Monitor]] = {
 class MonitorResult:
     violations: tuple[Violation, ...]
     flags: tuple[ReviewFlag, ...]
+    suppressed: tuple[tuple[str, int], ...] = ()
 
 
 class MonitorSuite:
@@ -128,11 +129,13 @@ class CallMonitorSet:
             self.sink.violations,
             key=lambda x: (x.evidence[0].turn_seq, x.policy_id, x.detector),
         )
-        return MonitorResult(tuple(viol), tuple(self.sink.flags))
+        return MonitorResult(
+            tuple(viol), tuple(self.sink.flags), tuple(sorted(self.sink.suppressed.items()))
+        )
 
     def _crashed(self, m: Monitor, exc: Exception) -> None:
         """A bug in one monitor must never hide the others or crash the stream: it becomes a
         review flag (fail closed -> NEEDS_REVIEW) that names the exception."""
-        self.sink.flags.append(
+        self.sink.add_flag(
             ReviewFlag(policy_id=m.pid, reason=f"monitor crashed: {type(exc).__name__}: {exc}")
         )

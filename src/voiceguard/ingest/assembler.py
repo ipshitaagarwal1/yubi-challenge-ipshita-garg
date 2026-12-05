@@ -72,6 +72,11 @@ class CallAssembler:
             self._drain(res)
         return res
 
+    def note_corrupt(self) -> None:
+        """A malformed event for this call whose ``seq`` is unreadable: the hole is unplaceable,
+        but the call must still never look complete."""
+        self.corrupt_events += 1
+
     def flush(self) -> PushResult:
         """Force-release everything still pending (idle timeout, eviction, end of input)."""
         res = PushResult()

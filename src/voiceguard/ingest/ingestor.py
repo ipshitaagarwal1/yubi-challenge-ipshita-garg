@@ -131,8 +131,11 @@ class Ingestor:
     def _handle_malformed(self, raw: Raw, exc: Exception, out: FeedResult) -> None:
         call_id, seq = _attribute(raw)
         self._dead(call_id or "", "schema", str(exc).splitlines()[0][:200], truncate_raw(raw))
-        if call_id is not None and seq is not None:
+        if call_id is not None and call_id not in self._closed:
             asm = self._assembler(call_id, out)
+            if seq is None:
+                asm.note_corrupt()
+                return
             res = asm.mark_lost(seq)
             self._collect(asm, res.released, out)
             if asm.ended:

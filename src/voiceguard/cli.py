@@ -19,7 +19,16 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"voiceguard {__version__}")
     parser.add_argument("--config", default=None, help="path to policies.yaml")
     sub = parser.add_subparsers(dest="command")
-    sub.add_parser("run", help="End-to-end batch audit on the sample data.")
+    run = sub.add_parser("run", help="End-to-end batch audit (defaults to the sample data).")
+    run.add_argument("--events", type=Path, default=Path("data/sample/events.jsonl.gz"))
+    run.add_argument("--world", type=Path, default=Path("data/sample/world.json"))
+    run.add_argument("--truth", type=Path, default=Path("data/sample/truth.jsonl.gz"))
+    run.add_argument("--out", type=Path, default=Path("out"))
+    run.add_argument("--workers", type=int, default=None, help="default: min(4, cpu count)")
+    ver = sub.add_parser("verify-audit", help="Verify the hash chain of an audit database.")
+    ver.add_argument("--db", type=Path, default=Path("out/audit.db"))
+    ver.add_argument("--head", default=None, help="published head hash (detects tail truncation)")
+    ver.add_argument("--rows", type=int, default=None, help="published row count")
     sub.add_parser("validate-config", help="Validate policies.yaml and print its version hash.")
     gen = sub.add_parser("generate", help="Generate a seeded synthetic dataset.")
     gen.add_argument("--out", required=True, type=Path)
@@ -77,10 +86,59 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 0
     if args.command == "run":
-        start = time.perf_counter()
-        # Phase 1/2 scaffold: the audit pipeline is wired in later phases.
-        sys.stdout.write("voiceguard scaffold OK (audit pipeline not implemented yet)\n")
-        sys.stdout.write(f"config version hash: {cfg.version_hash[:16]}\n")
-        sys.stdout.write(f"elapsed: {time.perf_counter() - start:.3f}s\n")
-        return 0
+        return _cmd_run(args)
+    if args.command == "verify-audit":
+        return _cmd_verify(args)
     return 2
+
+
+def _cmd_run(args: argparse.Namespace) -> int:
+    from voiceguard.pipeline import default_workers, run_batch
+
+    for p in (args.events, args.world):
+        if not p.exists():
+            sys.stderr.write(f"input not found: {p}\n")
+            return 2
+    start = time.perf_counter()
+    workers = args.workers or default_workers()
+    res = run_batch(
+        args.events, args.world, args.out, config_path=args.config, workers=workers,
+        truth_path=args.truth,
+    )  # fmt: skip
+    s = res.summary
+    out = sys.stdout.write
+    out(f"voiceguard: audited {s['calls']} calls with {workers} worker(s)\n")
+    out(f"  config version hash : {s['config_hash'][:16]}\n")
+    counts = ", ".join(f"{k}={v}" for k, v in s["status"].items())
+    out(f"  verdicts            : {counts}\n")
+    lat, aud = s["latency_ms"], s["audit"]
+    out(f"  latency per call    : p50 {lat['p50']} ms, p95 {lat['p95']} ms\n")
+    out(f"  dead letters        : {sum(s['dead_letters'].values())}\n")
+    chain = "OK" if aud["chain_ok"] else "BROKEN"
+    out(f"  audit chain         : {chain} ({aud['rows']} rows, head {aud['head'][:16]})\n")
+    if "vs_ground_truth" in s:
+        out("\n  policy   tp   fp   fn  precision  recall   (semantic-only caught/total)\n")
+        for p, r in s["vs_ground_truth"].items():
+            sem = f"{r['semantic_only_caught']}/{r['semantic_only_total']}"
+            out(
+                f"  {p:<6} {r['tp']:4d} {r['fp']:4d} {r['fn']:4d}   "
+                f"{r['precision']:.3f}     {r['recall']:.3f}    {sem}\n"
+            )
+    out(f"\nelapsed: {time.perf_counter() - start:.1f}s (outputs in {args.out}/)\n")
+    return 0 if s["audit"]["chain_ok"] else 1
+
+
+def _cmd_verify(args: argparse.Namespace) -> int:
+    from voiceguard.audit import AuditLog
+
+    if not args.db.exists():
+        sys.stderr.write(f"audit database not found: {args.db}\n")
+        return 2
+    log = AuditLog(args.db)
+    st = log.verify(expected_head=args.head, expected_rows=args.rows)
+    log.close()
+    if st.ok:
+        sys.stdout.write(f"audit chain OK: {st.rows} rows, head {st.head}\n")
+        return 0
+    sys.stdout.write(f"audit chain BROKEN: {st.problem}\n")
+    return 1
