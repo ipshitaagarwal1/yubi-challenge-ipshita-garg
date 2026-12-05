@@ -25,6 +25,10 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--truth", type=Path, default=Path("data/sample/truth.jsonl.gz"))
     run.add_argument("--out", type=Path, default=Path("out"))
     run.add_argument("--workers", type=int, default=None, help="default: min(4, cpu count)")
+    run.add_argument("--no-model", action="store_true", help="rules only: skip the semantic model")
+    ev = sub.add_parser("eval", help="Held-out evaluation: rules-only vs rules+model ablation.")
+    ev.add_argument("--calls", type=int, default=4000, help="calls per evaluation split")
+    ev.add_argument("--out", type=Path, default=Path("reports"))
     ver = sub.add_parser("verify-audit", help="Verify the hash chain of an audit database.")
     ver.add_argument("--db", type=Path, default=Path("out/audit.db"))
     ver.add_argument("--head", default=None, help="published head hash (detects tail truncation)")
@@ -87,6 +91,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "run":
         return _cmd_run(args)
+    if args.command == "eval":
+        return _cmd_eval(args)
     if args.command == "verify-audit":
         return _cmd_verify(args)
     return 2
@@ -101,12 +107,21 @@ def _cmd_run(args: argparse.Namespace) -> int:
             return 2
     start = time.perf_counter()
     workers = args.workers or default_workers()
+    cfg = load_config(args.config)
+    out = sys.stdout.write
+    scorer = None
+    if not args.no_model and cfg.engine.semantic_model.enabled:
+        from voiceguard.semantic import train_scorer
+
+        t_train = time.perf_counter()
+        scorer = train_scorer(cfg)
+        out(f"semantic model trained in {time.perf_counter() - t_train:.1f}s "
+            f"(train/tune splits only)\n")  # fmt: skip
     res = run_batch(
         args.events, args.world, args.out, config_path=args.config, workers=workers,
-        truth_path=args.truth,
+        truth_path=args.truth, scorer=scorer,
     )  # fmt: skip
     s = res.summary
-    out = sys.stdout.write
     out(f"voiceguard: audited {s['calls']} calls with {workers} worker(s)\n")
     out(f"  config version hash : {s['config_hash'][:16]}\n")
     counts = ", ".join(f"{k}={v}" for k, v in s["status"].items())
@@ -117,9 +132,12 @@ def _cmd_run(args: argparse.Namespace) -> int:
     chain = "OK" if aud["chain_ok"] else "BROKEN"
     out(f"  audit chain         : {chain} ({aud['rows']} rows, head {aud['head'][:16]})\n")
     if "vs_ground_truth" in s:
-        out("\n  policy   tp   fp   fn  precision  recall   (semantic-only caught/total)\n")
+        out("\n  policy   tp   fp   fn  precision  recall   (semantic-only caught/flagged/total)\n")
         for p, r in s["vs_ground_truth"].items():
-            sem = f"{r['semantic_only_caught']}/{r['semantic_only_total']}"
+            sem = (
+                f"{r['semantic_only_caught']}/{r['semantic_only_flagged']}/"
+                f"{r['semantic_only_total']}"
+            )
             out(
                 f"  {p:<6} {r['tp']:4d} {r['fp']:4d} {r['fn']:4d}   "
                 f"{r['precision']:.3f}     {r['recall']:.3f}    {sem}\n"
@@ -142,3 +160,12 @@ def _cmd_verify(args: argparse.Namespace) -> int:
         return 0
     sys.stdout.write(f"audit chain BROKEN: {st.problem}\n")
     return 1
+
+
+def _cmd_eval(args: argparse.Namespace) -> int:
+    from voiceguard.semantic.evaluate import run_evaluation
+
+    cfg = load_config(args.config)
+    report = run_evaluation(cfg, calls=args.calls, out_dir=args.out)
+    sys.stdout.write(report["markdown"])
+    return 0

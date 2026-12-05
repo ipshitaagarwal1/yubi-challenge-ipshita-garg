@@ -56,9 +56,17 @@ python_version = "3.11"
 files = ["src"]
 plugins = ["pydantic.mypy"]
 
+[[tool.mypy.overrides]]
+# scikit-learn, scipy and pandas ship no type stubs here.
+module = ["sklearn.*", "scipy.*", "pandas.*"]
+ignore_missing_imports = true
+
 [tool.ruff.lint.per-file-ignores]
 # Phrase banks are data: long natural-language strings are clearer than wrapped ones.
 "src/voiceguard/sim/phrases.py" = ["E501"]
 # Normaliser maps curly quotes/dashes on purpose: the "ambiguous" characters are the point.
 "src/voiceguard/normalize/text.py" = ["RUF001"]
 "src/voiceguard/reconcile/extract.py" = ["E501"]
+"src/voiceguard/semantic/evaluate.py" = ["E501"]  # markdown report strings
+"src/voiceguard/api/app.py" = ["E501"]
+"src/voiceguard/dashboard/app.py" = ["E501"]

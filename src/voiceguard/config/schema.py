@@ -265,8 +265,29 @@ class MatchingConfig(_Strict):
     fuzzy_exclusions: list[str] = []
 
 
+class SemanticModelConfig(_Strict):
+    """The assistive text classifier (TF-IDF + logistic regression), trained at start-up.
+
+    Trained only on the ``train`` split (template families standard/casual/hinglish), calibrated
+    on the ``tune`` split, never on ``test``/``holdout``/``sample``. Hyper-parameters were chosen
+    by leave-one-template-family-out validation inside the training families (see
+    ``docs/DEFENSE_PREP.md``), not on the held-out family.
+    """
+
+    enabled: bool = True
+    policies: tuple[str, ...] = ("P05", "P07", "P12")
+    train_calls: int = Field(default=6000, ge=100)
+    tune_calls: int = Field(default=3000, ge=100)
+    c: float = Field(default=3.0, gt=0)
+    word_ngrams: tuple[int, int] = (1, 2)
+    char_ngrams: tuple[int, int] = (2, 4)
+    min_df: int = Field(default=2, ge=1)
+    seed: int = 7
+
+
 class EngineConfig(_Strict):
     matching: MatchingConfig = MatchingConfig()
+    semantic_model: SemanticModelConfig = SemanticModelConfig()
     asr_min_confidence: float = Field(default=0.45, ge=0.0, le=1.0)
     severity_weights: dict[Severity, float] = {
         Severity.LOW: 1.0,

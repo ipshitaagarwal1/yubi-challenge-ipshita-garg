@@ -135,3 +135,44 @@ what the phase built.*
   borrower's timezone is applied to the *instant* (DST gaps and the repeated hour resolve
   correctly); a call is judged by its start time (`check_call_end: false`); PII split across two
   *agent* turns is assembled, but never stitched across speakers.
+
+### Phase 7: semantic model, held-out evaluation, ablation
+
+- **Why a small model, and why this one:** TF-IDF (word 1-2 grams + character 2-4 grams) with one
+  logistic regression per policy (P05, P07, P12), Platt-calibrated. It trains in about 10 s, is
+  deterministic, needs no network or pretrained weights, and each score is explainable
+  (`SemanticModel.explain` lists the n-grams that moved it). A transformer would generalise
+  better to unseen wording, but would need weights we cannot ship or download in a locked-down
+  container. This is the trade-off to state out loud.
+- **It can only add.** The monitors call the scorer only after the lexicon found nothing. A score
+  at or above the violation gate (0.85) adds a VIOLATION; between 0.40 and 0.85 adds a review flag.
+  Nothing it returns can remove a rule hit (test: every rules-only violation survives, with
+  identical evidence; a scorer returning all zeros equals no scorer; a crashing scorer ends in
+  NEEDS_REVIEW, not PASS).
+- **No leakage, checked not assumed:** training uses the `train` split, calibration the `tune`
+  split, evaluation the `holdout` split (template family `corporate`, seeds 100,000+). The report
+  counts exact sentence overlap between training and held-out violating sentences: 0 of 50. A test
+  enforces it.
+- **Hyper-parameters were not tuned on the held-out family.** `scripts/select_semantic_hparams.py`
+  does leave-one-template-family-out validation inside the training families. Differences between
+  settings were small (mean AP 0.83-0.86), so the choice (C=3, word 1-2, char 2-4) is weakly
+  supported; say so.
+- **Results, held-out family, 4,000 calls:** semantic-only violations caught as VIOLATION: P05
+  28/46 (60.9%), P07 25/84 (29.8%); including NEEDS_REVIEW: 65.2% and 48.8%. Rules-only catches 0 of
+  both. Inclusive call-level recall: P05 0.629 -> 0.855, P07 0.349 -> 0.543, precision stays 1.000 (0
+  false positives with or without the model). On training-family seeds the same model reaches 90.7%
+  and 100%, so the drop is the price of an unseen phrasing style. That gap *is* the finding.
+- **What was missed (diagnostic, not used to tune):** corporate-register paraphrases whose
+  vocabulary the training templates never use ("secret figures you key in", "numerals your bank
+  messaged", "reputation among your peers"). The model scores them near 0 because no training
+  sentence shares their words. More diverse training data, not a bigger regulariser, is the fix.
+- **Calibration:** held-out ECE is about 0.001 at sentence level, but that is dominated by the
+  thousands of benign sentences; do not oversell it. The honest calibration statement is that
+  scores on *unfamiliar wording* are over-confident-low, which the held-out recall shows.
+- **Thresholds are config, not code**, and were not moved after seeing held-out numbers. The held-out
+  set has now been looked at once; any further model change should be re-evaluated on a fresh
+  seed range, and the next change after this should say so.
+- **P12 caveat:** its "semantic-only" labels are caught by the structural no-escalation rule, so
+  the model adds nothing there. I do not count P12 as model evidence.
+- **`make run` cost:** 18 s end to end, of which 10.7 s is training the model (sentence extraction
+  from 9,000 generated calls, fitting three classifiers). `make eval` (about 2 min) is separate.

@@ -25,6 +25,7 @@ from voiceguard.config.schema import AppConfig, IngestConfig
 from voiceguard.engine import Engine
 from voiceguard.ingest import DeadLetterSink, Ingestor, MemoryDeadLetters, SqliteDeadLetters
 from voiceguard.models import CallRecord, Status, Verdict
+from voiceguard.monitors.semantic import SemanticScorer
 from voiceguard.reconcile.store import LedgerStore
 from voiceguard.sim.dataset import load_world
 from voiceguard.sim.generator import GroundTruth
@@ -58,10 +59,10 @@ def process_lines(
 _ENGINE: Engine | None = None
 
 
-def _init_worker(config_path: str | None, world_path: str) -> None:
+def _init_worker(config_path: str | None, world_path: str, scorer: SemanticScorer | None) -> None:
     global _ENGINE
     cfg = load_config(config_path)
-    _ENGINE = Engine(cfg, LedgerStore.from_world(load_world(Path(world_path))))
+    _ENGINE = Engine(cfg, LedgerStore.from_world(load_world(Path(world_path))), scorer)
 
 
 def _work(chunk: list[CallRecord]) -> list[Verdict]:
@@ -106,6 +107,7 @@ def run_batch(
     config_path: str | None = None,
     workers: int = 1,
     truth_path: Path | None = None,
+    scorer: SemanticScorer | None = None,
 ) -> RunResult:
     t0 = time.perf_counter()
     cfg = load_config(config_path)
@@ -118,12 +120,12 @@ def run_batch(
 
     verdicts: list[Verdict] = []
     if workers <= 1:
-        engine = Engine(cfg, LedgerStore.from_world(load_world(world_path)))
+        engine = Engine(cfg, LedgerStore.from_world(load_world(world_path)), scorer)
         verdicts = [engine.evaluate(r) for r in records]
     else:
         ctx = mp.get_context("fork" if "fork" in mp.get_all_start_methods() else "spawn")
         with ctx.Pool(
-            workers, initializer=_init_worker, initargs=(config_path, str(world_path))
+            workers, initializer=_init_worker, initargs=(config_path, str(world_path), scorer)
         ) as pool:
             for part in pool.imap(_work, _chunks(records, CHUNK)):
                 verdicts.extend(part)
@@ -199,6 +201,7 @@ def evaluate(verdicts: list[Verdict], truth: dict[str, GroundTruth]) -> dict[str
     fn: Counter[str] = Counter()
     sem_total: Counter[str] = Counter()
     sem_hit: Counter[str] = Counter()
+    sem_flag: Counter[str] = Counter()
     for v in verdicts:
         gt = truth.get(v.call_id)
         if gt is None:
@@ -211,6 +214,8 @@ def evaluate(verdicts: list[Verdict], truth: dict[str, GroundTruth]) -> dict[str
         fn.update(hard - got)
         sem_total.update(sem)
         sem_hit.update(got & sem)
+        if v.status is not Status.PASS:  # caught as a violation, or at least sent to a human
+            sem_flag.update(sem)
     table: dict[str, Any] = defaultdict(dict)
     for p in sorted({*tp, *fp, *fn, *sem_total}):
         prec = tp[p] / (tp[p] + fp[p]) if tp[p] + fp[p] else 1.0
@@ -219,6 +224,7 @@ def evaluate(verdicts: list[Verdict], truth: dict[str, GroundTruth]) -> dict[str
             "tp": tp[p], "fp": fp[p], "fn": fn[p],
             "precision": round(prec, 4), "recall": round(rec, 4),
             "semantic_only_total": sem_total[p], "semantic_only_caught": sem_hit[p],
+            "semantic_only_flagged": sem_flag[p],
         }  # fmt: skip
     return dict(table)
 

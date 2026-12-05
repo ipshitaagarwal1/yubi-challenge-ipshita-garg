@@ -31,6 +31,16 @@ engine:
       - aapka       # common Hindi words one edit from 'aapke'/'aapki' phrases
       - aapki
       - aapke
+  semantic_model:               # assistive classifier, trained at start-up on the train/tune splits
+    enabled: true               # (never on test/holdout); selected by scripts/select_semantic_hparams.py
+    policies: [P05, P07, P12]
+    train_calls: 6000
+    tune_calls: 3000
+    c: 3.0
+    word_ngrams: [1, 2]
+    char_ngrams: [2, 4]
+    min_df: 2
+    seed: 7
   severity_weights: {LOW: 1, MEDIUM: 4, HIGH: 12, CRITICAL: 35}   # must be non-decreasing
 
 ingest:
