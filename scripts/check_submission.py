@@ -24,10 +24,15 @@ HEADINGS = [
     "7. Trade-Off Analysis & Scalability Limits",
     "8. AI Assistance Audit Log (Mandatory)",
 ]
-PLACEHOLDERS = ["<ROLL_NUMBER>", "<REPO_URL>", "<FROZEN_SHA>"]
+# Each header field is either still a placeholder or already filled in by the author.
+PLACEHOLDERS = {
+    "<ROLL_NUMBER>": "Institution & Roll Identifier:",
+    "<REPO_URL>": "GitHub Repository Link:",
+    "<FROZEN_SHA>": "Target Commit Hash:",
+}
 # Not measurements: the problem statement's scenario ("10x", "1M calls/day"), version strings.
 STRUCTURAL = {"1M", "10", "3.11.18", "1", "2", "3", "4", "5", "6", "7", "8", "12", "14"}
-NAMED = re.compile(r"(INV-\d+(\.\.INV-\d+)?|P\d\d|/v1/|\d+\.\s|SHA-256)")
+NAMED = re.compile(r"(INV-\d+(\.\.INV-\d+)?|P\d\d|/v1/|\d+\.\s|SHA-256|Opus \d+\.\d+)")
 
 
 def report_numbers() -> list[float]:
@@ -54,9 +59,10 @@ def main() -> int:
         if h not in TEXT:
             print(f"MISSING heading: {h}")
             ok = False
-    for p in PLACEHOLDERS:
-        if p not in TEXT:
-            print(f"MISSING placeholder: {p}")
+    for p, label in PLACEHOLDERS.items():
+        line = next((x for x in TEXT.splitlines() if x.startswith(label)), "")
+        if not line or (p not in line and not line[len(label) :].strip(" |")):
+            print(f"MISSING placeholder or value: {p} ({label})")
             ok = False
     vals = report_numbers()
     body = NAMED.sub(" ", TEXT.split("1. Problem Definition", 1)[1])

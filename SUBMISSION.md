@@ -1,8 +1,8 @@
 Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
 Candidate Name: Ipshita Garg
-Institution & Roll Identifier: Vellore Institute of Technology | <ROLL_NUMBER>
-GitHub Repository Link: <REPO_URL>
-Target Commit Hash: <FROZEN_SHA>
+Institution & Roll Identifier: Vellore Institute of Technology | 23BCE11436
+GitHub Repository Link: https://github.com/ipshitaagarwal1/yubi-challenge-ipshita-garg
+Target Commit Hash: 3599c3d5dbc5db9a43eebb09db985da4d3d9f44f
 
 1. Problem Definition
    - An AI agent phones borrowers. Each call must be audited against 14 policies (calling hours, AI/recording disclosure, PII, threats, OTP requests, hallucinated amounts, human transfer, vulnerability, prompt injection) and yield one explainable, tamper-evident verdict per call. Misses are costly, so uncertainty must fail towards human review, never PASS.
@@ -39,5 +39,5 @@ Target Commit Hash: <FROZEN_SHA>
    - Remediation: Kafka partitioned by call_id, stateless detector workers, Postgres/ClickHouse verdicts with per-partition chains and externally published heads, model serving, LLM judge only on the uncertain band.
 
 8. AI Assistance Audit Log (Mandatory)
-   - Tools: Claude Code (Anthropic's coding agent) produced the code, tests and docs in this repository under my direction. Every mistake it made is logged in docs/AI_AUDIT_NOTES.md.
+   - Tools: Claude Code (MODEL NAME HERE) produced the code, tests and docs in this repository under my direction; Claude chat (Claude Opus 5.5) was used to write the project prompt. Every mistake it made is logged in docs/AI_AUDIT_NOTES.md.
    - Real flaw: the AI popped finished calls from the open set and assumed nothing would arrive for them. A duplicate of an early event arriving after call_ended opened a second assembler, producing a ghost "truncated" call: two verdicts for one call, breaking INV-1. Hand-written cases never replayed a straggler; the Hypothesis shuffle-plus-duplicates property found it. Fix: a bounded memory of recently finished call ids; stragglers go to the dead-letter table. Guarded by test_permutation_and_duplicates_give_identical_record and test_event_after_end_rejected.
