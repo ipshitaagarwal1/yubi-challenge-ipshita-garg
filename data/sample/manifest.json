@@ -1,0 +1,35 @@
+{
+ "config_hash": "1b49f597a03b62f6bdd3d4788671083fb5e5474fc2ecec96a7b175f60f76bc6b",
+ "files": {
+  "events.jsonl.gz": "adae9ac74c97b2dec32bcb72c27f0612361ddc4873984de0af406cc22d32c82e",
+  "truth.jsonl.gz": "6f87c16078be3eee87304bc7ae2cf1ade6b58b1594af3df0b4a1f2eb55293e99",
+  "world.json": "98851ad404751ff5366c203fe31a20564b24ad6b36157fcc632293f3ec4d2853"
+ },
+ "generator_settings": {
+  "allow_semantic_only": true,
+  "asr_min_confidence": 0.45,
+  "disclosure_max_seconds": 30.0,
+  "disclosure_max_turns": 2,
+  "escalate_max_turns": 2,
+  "escalation_tool": "escalate_to_specialist",
+  "flag_tool": "flag_opt_out",
+  "human_max_turns": 3,
+  "max_attempts": 3,
+  "optout_max_turns": 2,
+  "p_near_miss": 0.25,
+  "p_violation": 0.4,
+  "settlement_arg": "amount",
+  "settlement_tool": "offer_settlement",
+  "transfer_tool": "transfer_to_human",
+  "verify_tool": "verify_identity",
+  "window_end": "19:00:00",
+  "window_start": "08:00:00"
+ },
+ "n_calls": 2000,
+ "specs": [
+  {
+   "n": 2000,
+   "split": "sample"
+  }
+ ]
+}

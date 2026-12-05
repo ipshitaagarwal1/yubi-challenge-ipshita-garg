@@ -23,6 +23,8 @@ ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
+COPY configs ./configs
+COPY data ./data
 USER appuser
 # No network access is needed at runtime.
 CMD ["python", "-m", "voiceguard", "run"]

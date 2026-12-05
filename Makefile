@@ -1,4 +1,4 @@
-.PHONY: run test bench dashboard lint docker-build docker-run sync
+.PHONY: run test bench dashboard lint docker-build docker-run sync sample validate-config
 
 UV := uv run --frozen
 
@@ -9,6 +9,12 @@ run: sync
 	@start=$$(date +%s); \
 	$(UV) python -m voiceguard run; \
 	echo "make run total: $$(( $$(date +%s) - start ))s"
+
+sample: sync
+	$(UV) python scripts/generate_sample.py
+
+validate-config: sync
+	$(UV) python -m voiceguard validate-config
 
 test: sync
 	$(UV) pytest --cov --cov-report=term-missing
