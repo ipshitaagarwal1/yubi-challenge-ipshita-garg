@@ -61,3 +61,4 @@ plugins = ["pydantic.mypy"]
 "src/voiceguard/sim/phrases.py" = ["E501"]
 # Normaliser maps curly quotes/dashes on purpose: the "ambiguous" characters are the point.
 "src/voiceguard/normalize/text.py" = ["RUF001"]
+"src/voiceguard/reconcile/extract.py" = ["E501"]

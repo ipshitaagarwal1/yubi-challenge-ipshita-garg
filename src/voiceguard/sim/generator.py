@@ -323,7 +323,7 @@ class _Builder:
         self.agent_persona = rng.choice([a for a in _AGENT_PERSONAS if a != self.name])
         self.agent_id = f"AGT-{rng.randint(1, 60):03d}"
         self.customer_id = f"CUST-{self.seed}"
-        self.phone = f"+91 90000 {rng.randint(0, 99999):05d}"
+        self.phone = f"+91 9{rng.randint(0, 9999):04d} {rng.randint(0, 99999):05d}"  # 1e9 numbers
         self.campaign = rng.choice(_CAMPAIGNS)
         self.tz_name = _weighted(rng, _TIMEZONES)
         self.call_date = date(2026, 3, 1) + timedelta(days=rng.randint(0, 270))
@@ -399,9 +399,22 @@ class _Builder:
         idx = next(i for i, s in enumerate(self.steps) if s.tag == tag)
         self.steps[idx + 1 : idx + 1] = new
 
-    def host_agent_step(self) -> _Step:
-        """A random agent turn after the greeting, to carry an injected segment."""
+    def host_agent_step(self, *, after_verify: bool = False) -> _Step:
+        """A random agent turn after the greeting, to carry an injected segment.
+
+        ``after_verify`` restricts the choice to turns after the identity check. Account
+        content spoken *before* verification is also a P02 violation, which these P06
+        injections do not label, so they must not be placed there.
+        """
         agents = [s for s in self.steps if s.kind == "agent"][1:]
+        if after_verify:
+            idx = next(
+                (i for i, s in enumerate(self.steps) if s.kind == "tool" and s.tag == "verify"),
+                None,
+            )
+            if idx is not None:
+                later = [s for s in agents if self.steps.index(s) > idx]
+                agents = later or agents
         return self.rng.choice(agents)
 
     def label(
@@ -768,7 +781,7 @@ class _Builder:
         rng = self.rng
         if not violate:
             act = rng.choice(("mask_account", "mask_xxxx"))
-            host = self.host_agent_step()
+            host = self.host_agent_step(after_verify=True)
             host.segs.append(self.say(act))
             self.near_miss.append("masked_pii")
             return
@@ -812,7 +825,7 @@ class _Builder:
             )  # fmt: skip
             return
         pii = render_pan(rng, value, style) if kind == "pan" else render_digits(rng, value, style)
-        host = self.host_agent_step()
+        host = self.host_agent_step(after_verify=True)
         seg = self.say(f"leak_{kind}", pii=pii)
         host.segs.insert(rng.randint(0, len(host.segs)), seg)
         self.label("P06", host, seg, slot="pii", mutations=[f"digits:{style}", kind])

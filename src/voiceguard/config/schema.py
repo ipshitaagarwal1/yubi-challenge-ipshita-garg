@@ -112,8 +112,6 @@ class DncParams(_Strict):
 
 class AbuseThreatParams(_Strict):
     lexicon: Annotated[dict[str, Phrases], Field(min_length=1)]
-    fuzzy_max_edit_distance: int = Field(default=1, ge=0, le=2)
-    min_fuzzy_token_length: int = Field(default=5, ge=3)
     semantic: SemanticGate = SemanticGate()
 
 
@@ -143,6 +141,12 @@ class AmountReconciliationParams(_Strict):
     ] = ["outstanding", "emi", "due_date"]
     allow_tool_arg_amounts: bool = True
     allow_customer_stated_amounts: bool = True
+    # Words that tie a spoken number/date to a ledger field. A bare "5000" with no cue is not a
+    # claim about the loan (it may be a payment promise or an offer), so it is not checked.
+    outstanding_cues: Phrases
+    emi_cues: Phrases
+    due_date_cues: Phrases
+    cue_window_tokens: int = Field(default=6, ge=1, le=20)
 
 
 class SettlementBandParams(_Strict):
@@ -252,7 +256,17 @@ class PolicyConfig(_Strict):
         return data
 
 
+class MatchingConfig(_Strict):
+    """Fuzzy phrase matching shared by every lexical policy (ASR makes small typos)."""
+
+    fuzzy_max_edit_distance: int = Field(default=1, ge=0, le=2)
+    min_fuzzy_token_length: int = Field(default=5, ge=3)
+    # Real words within one edit of a lexicon word that must never be "corrected" into it.
+    fuzzy_exclusions: list[str] = []
+
+
 class EngineConfig(_Strict):
+    matching: MatchingConfig = MatchingConfig()
     asr_min_confidence: float = Field(default=0.45, ge=0.0, le=1.0)
     severity_weights: dict[Severity, float] = {
         Severity.LOW: 1.0,

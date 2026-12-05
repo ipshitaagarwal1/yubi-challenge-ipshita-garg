@@ -62,6 +62,7 @@ def write_dataset(
     attempts: list[dict[str, Any]] = []
     counts: dict[str, int] = {}
     seen_ids: set[str] = set()
+    clean_phones: set[str] = set()  # phones of calls that are NOT on the DNC list
 
     events_path, truth_path = out_dir / EVENTS_FILE, out_dir / TRUTH_FILE
     with _gz_writer(events_path) as ev_out, _gz_writer(truth_path) as tr_out:
@@ -78,6 +79,8 @@ def write_dataset(
                 ledger.append(json.loads(call.ledger.model_dump_json()))
                 if call.dnc:
                     dnc.add(call.phone)
+                if not call.dnc:
+                    clean_phones.add(call.phone)
                 attempts.append(
                     {
                         "customer_id": call.ledger.customer_id,
@@ -85,6 +88,11 @@ def write_dataset(
                         "attempts": call.attempts_today,
                     }
                 )
+    if dnc & clean_phones:
+        raise ValueError(
+            "a phone number is on the DNC list for one call and not for another: the ground "
+            "truth would be inconsistent (the registry is keyed by phone)"
+        )
     world = {
         "ledger": sorted(ledger, key=lambda r: r["customer_id"]),
         "dnc": sorted(dnc),

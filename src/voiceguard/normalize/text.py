@@ -30,7 +30,7 @@ _QUOTES = str.maketrans(
 )  # fmt: skip
 
 _FILLER = re.compile(r"(?<![\w'])(?:uh+|um+|erm?|hm+|mm+|mhm|ah+|eh)(?![\w'])")
-_WORD_CHARS = r"\wऀ-෿"
+_WORD_CHARS = r"\w\u0900-\u0963\u0966-\u0DFF"  # Indic letters/signs, not the danda (U+0964-5)
 _TOKEN = re.compile(rf"[{_WORD_CHARS}]+(?:'[{_WORD_CHARS}]+)*")
 _SENTENCE_END = re.compile(r"[.!?;।]")  # includes the Devanagari danda
 

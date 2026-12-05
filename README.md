@@ -1,7 +1,7 @@
 # VoiceGuard: AI Voice Agent Safety & Invariant Verification
 
-Yubi Engineering Campus Challenge, Problem 4. *(Work in progress: Phases 1-2 done, the audit
-pipeline is wired in later phases. The final README replaces this one.)*
+Yubi Engineering Campus Challenge, Problem 4. *(Work in progress: Phases 1-4 done; the engine, audit
+chain and `make run` pipeline are wired in Phase 5. The final README replaces this one.)*
 
 ## One-command run
 
@@ -37,3 +37,16 @@ pinned with hashes in `uv.lock`; install with `uv sync --frozen`.
   (`train`, `tune`, `test`, `holdout`, `sample`); the `holdout` split uses a template family
   (`corporate`) that shares no sentence with training.
 * `data/sample/`: 2,000 generated calls (the `sample` split) used by `make run`.
+* `src/voiceguard/normalize/`: Unicode/ASR normalisation with an offset map back to the original
+  transcript (spoken digits, Devanagari, fillers, curly quotes), so evidence always points at the
+  text the agent actually said.
+* `src/voiceguard/ingest/`: per-call reorder buffer, duplicate and conflict handling, bounded
+  memory (LRU eviction, idle expiry), dead-letter sinks. Malformed events never crash the stream;
+  a lost event leaves a recorded gap so the call can never be a clean PASS.
+* `src/voiceguard/detectors/`, `reconcile/`, `monitors/`: fuzzy phrase matcher, PII scanner
+  (Verhoeff/Luhn/PAN, spoken and split-across-turn digits), amount/date extraction, a SQLite
+  ledger store and one streaming monitor per policy. Monitors are finite-state machines with
+  bounded state; the same code runs live and in batch. A monitor that crashes becomes a review
+  flag, never a silent pass.
+* Deterministic rules decide. The semantic scorer interface exists (`NullScorer` by default) and
+  can only add findings, never clear a rule hit.

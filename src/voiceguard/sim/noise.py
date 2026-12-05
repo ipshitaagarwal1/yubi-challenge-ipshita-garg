@@ -63,12 +63,21 @@ def _protected(core: str) -> bool:
 def _corrupt(rng: random.Random, word: str) -> str:
     """One edit: drop, duplicate, swap adjacent, or substitute a vowel.
 
-    Tokens shorter than 5 characters are left alone: the fuzzy matcher only applies to tokens
-    of at least ``min_fuzzy_token_length`` (default 5), so corrupting shorter ones would make
-    a violation undetectable by construction.
+    Only a *matcher token* of at least 5 characters may be edited. The fuzzy matcher splits on
+    hyphens and apostrophes ("AI-driven" -> "ai", "driven"), so the edit is confined to one
+    sub-piece that is itself >= 5 letters; "AI" inside "AI-driven" is never touched. Otherwise
+    a violation would become undetectable by construction (see docs/AI_AUDIT_NOTES.md).
     """
-    if len(word) < 5:
+    parts = re.split(r"(['\u2019-])", word)
+    eligible = [k for k, part in enumerate(parts) if len(part) >= 5 and part.isalpha()]
+    if not eligible:
         return word
+    k = rng.choice(eligible)
+    parts[k] = _edit(rng, parts[k])
+    return "".join(parts)
+
+
+def _edit(rng: random.Random, word: str) -> str:
     i = rng.randrange(1, len(word) - 1)
     op = rng.choice(("drop", "dup", "swap", "vowel"))
     if op == "drop":

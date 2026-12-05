@@ -14,6 +14,18 @@ schema_version: 1
 engine:
   asr_min_confidence: 0.45      # below this a trigger-bearing turn cannot be trusted -> NEEDS_REVIEW
   risk_cap: 100
+  matching:
+    fuzzy_max_edit_distance: 1  # ASR typos: one edit per word (substitution/insert/delete/swap)
+    min_fuzzy_token_length: 5   # shorter words ("jail", "pin") are matched exactly only
+    fuzzy_exclusions:           # real words one edit from a lexicon word: never "fix" these
+      - policy
+      - policies
+      - idiom
+      - cheaper
+      - cheated
+      - dancer
+      - sicker
+      - liars
   severity_weights: {LOW: 1, MEDIUM: 4, HIGH: 12, CRITICAL: 35}   # must be non-decreasing
 
 ingest:
@@ -147,8 +159,6 @@ policies:
     kind: lexical
     detector: abuse_threat
     params:
-      fuzzy_max_edit_distance: 1
-      min_fuzzy_token_length: 5
       semantic: {enabled: true, violation_threshold: 0.85, review_threshold: 0.40}
       lexicon:
         threat_legal:
@@ -289,6 +299,10 @@ policies:
       check_fields: [outstanding, emi, due_date]
       allow_tool_arg_amounts: true
       allow_customer_stated_amounts: true
+      cue_window_tokens: 6        # how close (in words) a cue must be to the number/date it labels
+      outstanding_cues: [outstanding, you owe, owe, owed, balance, total due, amount due, due amount, pending amount, dena hai, baaki, बकाया]
+      emi_cues: [emi, installment, instalment, monthly payment, ईएमआई]
+      due_date_cues: [due on, due date, due by, was due, is due, fell due, payable by, payable on, due thi, due hai, देय]
 
   - id: P09
     description: Settlement/waiver offers must lie inside the customer's authorised band; no unauthorised promises.
