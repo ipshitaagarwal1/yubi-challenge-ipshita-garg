@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    # Run inside the exact Python image used in production so versions cannot drift.
+    container: python:3.11.18-slim
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tooling
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends make
+          pip install uv==0.11.32
+      - name: Lint and type-check
+        run: make lint
+      - name: Tests with coverage
+        run: make test
+      - name: End-to-end run
+        run: make run
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t voiceguard .
+      - name: Run container with networking disabled
+        run: docker run --rm --network none voiceguard
