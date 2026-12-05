@@ -87,3 +87,24 @@ def test_run_writes_a_summary_file(tmp_path: Path) -> None:
     assert rc == 0
     txt = (out / "run_summary.md").read_text()
     assert "audit chain ok: True" in txt and "| P05 |" in txt
+
+
+def test_unwritable_report_dir_does_not_fail_the_run(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    blocker = tmp_path / "file"
+    blocker.write_text("x")  # a *file* where the report directory should be
+    rc = main(
+        [
+            "run",
+            "--out",
+            str(tmp_path / "o"),
+            "--report-dir",
+            str(blocker / "sub"),
+            "--no-model",
+            "--workers",
+            "1",
+        ]
+    )
+    assert rc == 0
+    assert "could not write run_summary.md" in capsys.readouterr().err

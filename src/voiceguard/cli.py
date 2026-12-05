@@ -162,7 +162,10 @@ def _cmd_run(args: argparse.Namespace) -> int:
             )
     elapsed = time.perf_counter() - start
     out(f"\nelapsed: {elapsed:.1f}s (outputs in {args.out}/)\n")
-    _write_run_summary(args.report_dir, s, workers, elapsed, train_s)
+    try:
+        _write_run_summary(args.report_dir, s, workers, elapsed, train_s)
+    except OSError as exc:  # a read-only report directory must not fail a successful audit
+        sys.stderr.write(f"warning: could not write run_summary.md ({exc})\n")
     return 0 if s["audit"]["chain_ok"] else 1
 
 

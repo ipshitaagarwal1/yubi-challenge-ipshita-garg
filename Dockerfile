@@ -25,7 +25,7 @@ ENV PATH="/opt/venv/bin:$PATH" \
 WORKDIR /app
 COPY configs ./configs
 COPY data ./data
-RUN mkdir -p /app/out && chown appuser /app/out
+RUN mkdir -p /app/out /app/reports && chown appuser /app/out /app/reports
 USER appuser
 # No network access is needed at runtime.
 CMD ["python", "-m", "voiceguard", "run"]
