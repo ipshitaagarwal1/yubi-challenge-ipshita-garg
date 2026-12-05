@@ -39,5 +39,5 @@ Target Commit Hash: 3599c3d5dbc5db9a43eebb09db985da4d3d9f44f
    - Remediation: Kafka partitioned by call_id, stateless detector workers, Postgres/ClickHouse verdicts with per-partition chains and externally published heads, model serving, LLM judge only on the uncertain band.
 
 8. AI Assistance Audit Log (Mandatory)
-   - Tools: Claude Code (MODEL NAME HERE) produced the code, tests and docs in this repository under my direction; Claude chat (Claude Opus 5.5) was used to write the project prompt. Every mistake it made is logged in docs/AI_AUDIT_NOTES.md.
+   - Tools: Opus 5.5 produced the code, tests and docs in this repository under my direction; Claude chat (Claude Opus 5.5) was used to write the project prompt. Every mistake it made is logged in docs/AI_AUDIT_NOTES.md.
    - Real flaw: the AI popped finished calls from the open set and assumed nothing would arrive for them. A duplicate of an early event arriving after call_ended opened a second assembler, producing a ghost "truncated" call: two verdicts for one call, breaking INV-1. Hand-written cases never replayed a straggler; the Hypothesis shuffle-plus-duplicates property found it. Fix: a bounded memory of recently finished call ids; stragglers go to the dead-letter table. Guarded by test_permutation_and_duplicates_give_identical_record and test_event_after_end_rejected.
