@@ -1,4 +1,4 @@
-.PHONY: run eval api test bench dashboard lint docker-build docker-run sync sample validate-config
+.PHONY: check-submission run eval api test bench dashboard lint docker-build docker-run sync sample validate-config
 
 UV := uv run --frozen
 
@@ -46,3 +46,7 @@ docker-build:
 
 docker-run:
 	docker run --rm voiceguard
+
+# SUBMISSION.md gate: <= 800 words, template headings, every number traceable to reports/.
+check-submission: sync
+	$(UV) python scripts/check_submission.py
