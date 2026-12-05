@@ -1034,6 +1034,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "scikit-learn" },
     { name = "streamlit" },
+    { name = "tzdata" },
     { name = "uvicorn" },
 ]
 
@@ -1057,6 +1058,7 @@ requires-dist = [
     { name = "pyyaml", specifier = "==6.0.4" },
     { name = "scikit-learn", specifier = "==1.9.1" },
     { name = "streamlit", specifier = "==1.68.0" },
+    { name = "tzdata", specifier = "==2026.6" },
     { name = "uvicorn", specifier = "==0.55.0" },
 ]
 

@@ -17,6 +17,7 @@ dependencies = [
     "scikit-learn==1.9.1",
     "streamlit==1.68.0",
     "pyyaml==6.0.4",
+    "tzdata==2026.6",
 ]
 
 [dependency-groups]
@@ -54,3 +55,7 @@ strict = true
 python_version = "3.11"
 files = ["src"]
 plugins = ["pydantic.mypy"]
+
+[tool.ruff.lint.per-file-ignores]
+# Phrase banks are data: long natural-language strings are clearer than wrapped ones.
+"src/voiceguard/sim/phrases.py" = ["E501"]
