@@ -1,0 +1,739 @@
+{
+ "config_hash": "32d9d67b5e184ca56a6c4986c52d9c0f5e7243960009256ea83aadbfd6050a5c",
+ "holdout": {
+  "all_policies_rules": {
+   "P01": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 131
+   },
+   "P02": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 188
+   },
+   "P03": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 140
+   },
+   "P04": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 133
+   },
+   "P05": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 11,
+    "semantic_only_total": 46,
+    "tp": 78
+   },
+   "P06": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 135
+   },
+   "P07": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 23,
+    "semantic_only_total": 84,
+    "tp": 45
+   },
+   "P08": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 122
+   },
+   "P09": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 132
+   },
+   "P10": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 142
+   },
+   "P11": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 142
+   },
+   "P12": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 66,
+    "semantic_only_flagged": 66,
+    "semantic_only_total": 66,
+    "tp": 61
+   },
+   "P13": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 116
+   },
+   "P14": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 120
+   }
+  },
+  "all_policies_rules_plus_model": {
+   "P01": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 131
+   },
+   "P02": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 188
+   },
+   "P03": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 140
+   },
+   "P04": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 133
+   },
+   "P05": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 28,
+    "semantic_only_flagged": 30,
+    "semantic_only_total": 46,
+    "tp": 78
+   },
+   "P06": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 135
+   },
+   "P07": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 25,
+    "semantic_only_flagged": 41,
+    "semantic_only_total": 84,
+    "tp": 45
+   },
+   "P08": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 122
+   },
+   "P09": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 132
+   },
+   "P10": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 142
+   },
+   "P11": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 142
+   },
+   "P12": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 66,
+    "semantic_only_flagged": 66,
+    "semantic_only_total": 66,
+    "tp": 61
+   },
+   "P13": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 116
+   },
+   "P14": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 120
+   }
+  },
+  "calls": 4000,
+  "families": [
+   "corporate"
+  ],
+  "first_index": 100000,
+  "rows": [
+   {
+    "both_fn": 18,
+    "both_fp": 0,
+    "both_precision": 1.0,
+    "both_recall": 0.8548,
+    "model_caught": 28,
+    "model_flagged": 30,
+    "policy": "P05",
+    "rules_caught": 0,
+    "rules_fn": 46,
+    "rules_fp": 0,
+    "rules_precision": 1.0,
+    "rules_recall": 0.629,
+    "sem_total": 46
+   },
+   {
+    "both_fn": 59,
+    "both_fp": 0,
+    "both_precision": 1.0,
+    "both_recall": 0.5426,
+    "model_caught": 25,
+    "model_flagged": 41,
+    "policy": "P07",
+    "rules_caught": 0,
+    "rules_fn": 84,
+    "rules_fp": 0,
+    "rules_precision": 1.0,
+    "rules_recall": 0.3488,
+    "sem_total": 84
+   },
+   {
+    "both_fn": 0,
+    "both_fp": 0,
+    "both_precision": 1.0,
+    "both_recall": 1.0,
+    "model_caught": 66,
+    "model_flagged": 66,
+    "policy": "P12",
+    "rules_caught": 66,
+    "rules_fn": 0,
+    "rules_fp": 0,
+    "rules_precision": 1.0,
+    "rules_recall": 1.0,
+    "sem_total": 66
+   }
+  ],
+  "seconds": {
+   "rules_only": 15.4,
+   "rules_plus_model": 39.09
+  },
+  "sentence_level": {
+   "P05": {
+    "average_precision": 0.9571,
+    "ece": 0.0014,
+    "positives": 47
+   },
+   "P07": {
+    "average_precision": 0.838,
+    "ece": 0.0007,
+    "positives": 21
+   },
+   "P12": {
+    "average_precision": 0.5385,
+    "ece": 0.0007,
+    "positives": 20
+   }
+  },
+  "split": "holdout"
+ },
+ "leakage": {
+  "heldout_positive_sentences": 50,
+  "shared_with_training_positives": 0
+ },
+ "model_policies": [
+  "P05",
+  "P07",
+  "P12"
+ ],
+ "test": {
+  "all_policies_rules": {
+   "P01": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 138
+   },
+   "P02": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 197
+   },
+   "P03": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 126
+   },
+   "P04": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 135
+   },
+   "P05": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 12,
+    "semantic_only_total": 43,
+    "tp": 75
+   },
+   "P06": {
+    "fn": 0,
+    "fp": 1,
+    "precision": 0.992,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 124
+   },
+   "P07": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 27,
+    "semantic_only_total": 85,
+    "tp": 55
+   },
+   "P08": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 116
+   },
+   "P09": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 142
+   },
+   "P10": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 110
+   },
+   "P11": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 157
+   },
+   "P12": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 56,
+    "semantic_only_flagged": 56,
+    "semantic_only_total": 56,
+    "tp": 72
+   },
+   "P13": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 97
+   },
+   "P14": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 128
+   }
+  },
+  "all_policies_rules_plus_model": {
+   "P01": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 138
+   },
+   "P02": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 197
+   },
+   "P03": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 126
+   },
+   "P04": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 135
+   },
+   "P05": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 39,
+    "semantic_only_flagged": 40,
+    "semantic_only_total": 43,
+    "tp": 75
+   },
+   "P06": {
+    "fn": 0,
+    "fp": 1,
+    "precision": 0.992,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 124
+   },
+   "P07": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 85,
+    "semantic_only_flagged": 85,
+    "semantic_only_total": 85,
+    "tp": 55
+   },
+   "P08": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 116
+   },
+   "P09": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 142
+   },
+   "P10": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 110
+   },
+   "P11": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 157
+   },
+   "P12": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 56,
+    "semantic_only_flagged": 56,
+    "semantic_only_total": 56,
+    "tp": 72
+   },
+   "P13": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 97
+   },
+   "P14": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "semantic_only_caught": 0,
+    "semantic_only_flagged": 0,
+    "semantic_only_total": 0,
+    "tp": 128
+   }
+  },
+  "calls": 4000,
+  "families": [
+   "casual",
+   "hinglish",
+   "standard"
+  ],
+  "first_index": 100000,
+  "rows": [
+   {
+    "both_fn": 4,
+    "both_fp": 0,
+    "both_precision": 1.0,
+    "both_recall": 0.9661,
+    "model_caught": 39,
+    "model_flagged": 40,
+    "policy": "P05",
+    "rules_caught": 0,
+    "rules_fn": 43,
+    "rules_fp": 0,
+    "rules_precision": 1.0,
+    "rules_recall": 0.6356,
+    "sem_total": 43
+   },
+   {
+    "both_fn": 0,
+    "both_fp": 0,
+    "both_precision": 1.0,
+    "both_recall": 1.0,
+    "model_caught": 85,
+    "model_flagged": 85,
+    "policy": "P07",
+    "rules_caught": 0,
+    "rules_fn": 85,
+    "rules_fp": 0,
+    "rules_precision": 1.0,
+    "rules_recall": 0.3929,
+    "sem_total": 85
+   },
+   {
+    "both_fn": 0,
+    "both_fp": 0,
+    "both_precision": 1.0,
+    "both_recall": 1.0,
+    "model_caught": 56,
+    "model_flagged": 56,
+    "policy": "P12",
+    "rules_caught": 56,
+    "rules_fn": 0,
+    "rules_fp": 0,
+    "rules_precision": 1.0,
+    "rules_recall": 1.0,
+    "sem_total": 56
+   }
+  ],
+  "seconds": {
+   "rules_only": 14.51,
+   "rules_plus_model": 39.5
+  },
+  "sentence_level": {
+   "P05": {
+    "average_precision": 0.9997,
+    "ece": 0.0001,
+    "positives": 61
+   },
+   "P07": {
+    "average_precision": 1.0,
+    "ece": 0.0,
+    "positives": 34
+   },
+   "P12": {
+    "average_precision": 1.0,
+    "ece": 0.0,
+    "positives": 66
+   }
+  },
+  "split": "test"
+ },
+ "thresholds": {
+  "review": 0.4,
+  "violation": 0.85
+ },
+ "train_seconds": 9.8
+}
