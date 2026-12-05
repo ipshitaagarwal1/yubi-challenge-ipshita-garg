@@ -27,13 +27,16 @@ HEADINGS = [
 PLACEHOLDERS = ["<ROLL_NUMBER>", "<REPO_URL>", "<FROZEN_SHA>"]
 # Not measurements: the problem statement's scenario ("10x", "1M calls/day"), version strings.
 STRUCTURAL = {"1M", "10", "3.11.18", "1", "2", "3", "4", "5", "6", "7", "8", "12", "14"}
-NAMED = re.compile(r"(INV-\d+(\.\.INV-\d+)?|P\d\d|/v1/|\d+\.\s)")
+NAMED = re.compile(r"(INV-\d+(\.\.INV-\d+)?|P\d\d|/v1/|\d+\.\s|SHA-256)")
 
 
 def report_numbers() -> list[float]:
     vals: list[float] = []
+    # Only the committed result files count; raw junit/coverage dumps are build noise that
+    # would let almost any number "trace" to something.
+    committed = ("benchmarks", "semantic_eval", "test_summary", "run_summary")
     for f in (ROOT / "reports").iterdir():
-        if f.suffix in {".md", ".json"}:
+        if f.suffix in {".md", ".json"} and f.stem in committed:
             for m in re.finditer(r"-?\d[\d,]*\.?\d*(?:e-?\d+)?", f.read_text(encoding="utf-8")):
                 try:
                     vals.append(float(m.group().replace(",", "")))
