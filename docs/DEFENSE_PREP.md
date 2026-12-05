@@ -176,3 +176,22 @@ what the phase built.*
   the model adds nothing there. I do not count P12 as model evidence.
 - **`make run` cost:** 18 s end to end, of which 10.7 s is training the model (sentence extraction
   from 9,000 generated calls, fitting three classifiers). `make eval` (about 2 min) is separate.
+
+### Phase 8: HTTP API and dashboard
+
+- **API:** FastAPI, `make api`. `POST /v1/events` takes an event, an array or JSON lines; malformed
+  input is dead-lettered (202) or rejected as a whole (400), never a 500 and never a silent drop.
+  While a call is open it has a live `CallMonitorSet` so `GET /v1/calls/{id}` shows provisional
+  violations; the **final verdict is the same `Engine.evaluate` as batch** (test: live equals
+  batch, byte for byte on the canonical JSON). Replays are idempotent. Verdicts are appended to the
+  hash-chained audit log; `/v1/audit/verify?head=&rows=` supports the external anchor.
+- **Why handlers are `async def`:** all state is touched on the event-loop thread with no `await`
+  in between, so no locks are needed and the SQLite connection stays on one thread. The cost is
+  that a long request blocks the loop; fine for ms-scale work, and the reason a production
+  deployment would shard calls across processes by `call_id`.
+- **Limits stated:** 8 MB and 5,000 events per request; in-memory verdict cache capped (100,000);
+  no authentication (this is a challenge build; say that, do not imply it is production-ready).
+- **Dashboard:** Streamlit, `make dashboard`, deliberately separate from `make run`. It only reads
+  `out/` and `reports/`, re-verifies the audit chain against the published head, and has a "try a
+  call" box that runs pasted events through the real engine. Pure data logic lives in
+  `dashboard/data.py` and is unit-tested; the page itself is smoke-tested with Streamlit's `AppTest`.

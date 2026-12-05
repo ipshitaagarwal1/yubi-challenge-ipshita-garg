@@ -81,6 +81,15 @@ class Ingestor:
             self._force_finish(self._open[call_id], out)
         return out.finished
 
+    def finish_call(self, call_id: str) -> CallRecord | None:
+        """Finalise one open call now (e.g. on operator request); None if it is not open."""
+        asm = self._open.get(call_id)
+        if asm is None:
+            return None
+        out = FeedResult()
+        self._force_finish(asm, out)
+        return out.finished[0]
+
     def close_all(self) -> list[CallRecord]:
         """End of input: finalise every call still open (truncated if no ``call_ended``)."""
         out = FeedResult()

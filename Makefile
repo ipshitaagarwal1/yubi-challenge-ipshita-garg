@@ -1,4 +1,4 @@
-.PHONY: run test bench dashboard lint docker-build docker-run sync sample validate-config
+.PHONY: run eval api test bench dashboard lint docker-build docker-run sync sample validate-config
 
 UV := uv run --frozen
 
@@ -27,8 +27,17 @@ lint: sync
 bench: sync
 	@echo "bench: not implemented yet (Phase 9)"; exit 1
 
+# Held-out evaluation + ablation (writes reports/semantic_eval.{md,json}); not part of `make run`.
+eval: sync
+	$(UV) python -m voiceguard eval
+
+# HTTP API on :8000 (trains the semantic model at start-up; VOICEGUARD_MODEL=0 to skip).
+api: sync
+	$(UV) uvicorn voiceguard.api.main:app --host 0.0.0.0 --port 8000
+
+# Dashboard on :8501. Separate from `make run`: it only reads out/ and reports/.
 dashboard: sync
-	@echo "dashboard: not implemented yet (Phase 8)"; exit 1
+	$(UV) streamlit run src/voiceguard/dashboard/app.py --server.port 8501 --server.headless true
 
 docker-build:
 	docker build -t voiceguard .
