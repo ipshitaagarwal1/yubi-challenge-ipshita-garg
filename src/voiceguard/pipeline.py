@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from voiceguard import log
 from voiceguard.audit import AuditLog
 from voiceguard.config.loader import load_config
 from voiceguard.config.schema import AppConfig, IngestConfig
@@ -154,6 +155,11 @@ def run_batch(
         "problem": status.problem,
     }
     summary["dead_letters"] = dead
+    log.get("pipeline").info(
+        "batch_complete",
+        extra={"calls": len(verdicts), "elapsed_s": round(elapsed, 3), "chain_ok": status.ok,
+               "dead_letters": sum(dead.values()), "workers": workers},
+    )  # fmt: skip
     if truth_path is not None and truth_path.exists():
         summary["vs_ground_truth"] = evaluate(verdicts, read_truth_file(truth_path))
     (out_dir / "summary.json").write_text(

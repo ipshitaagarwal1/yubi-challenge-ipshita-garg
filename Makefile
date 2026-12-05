@@ -17,15 +17,17 @@ validate-config: sync
 	$(UV) python -m voiceguard validate-config
 
 test: sync
-	$(UV) pytest --cov --cov-report=term-missing
+	$(UV) pytest --cov --cov-report=term-missing --cov-report=json:reports/coverage.json --junitxml=reports/junit.xml
+	$(UV) python scripts/test_summary.py
 
 lint: sync
 	$(UV) ruff check src tests
 	$(UV) ruff format --check src tests
 	$(UV) mypy
 
+# Throughput, latency percentiles, held-out quality + CIs, calibration, ablation -> reports/.
 bench: sync
-	@echo "bench: not implemented yet (Phase 9)"; exit 1
+	$(UV) python -m voiceguard bench
 
 # Held-out evaluation + ablation (writes reports/semantic_eval.{md,json}); not part of `make run`.
 eval: sync

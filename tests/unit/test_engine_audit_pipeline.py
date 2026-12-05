@@ -193,6 +193,9 @@ def test_cli_run_and_verify_audit(
         str(mini / "truth.jsonl.gz"),
         "--out",
         str(out),
+        "--report-dir",
+        str(out),
+        "--no-model",
         "--workers",
         "1",
     ]

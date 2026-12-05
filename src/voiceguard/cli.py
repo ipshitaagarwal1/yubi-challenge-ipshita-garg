@@ -25,7 +25,14 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--truth", type=Path, default=Path("data/sample/truth.jsonl.gz"))
     run.add_argument("--out", type=Path, default=Path("out"))
     run.add_argument("--workers", type=int, default=None, help="default: min(4, cpu count)")
+    run.add_argument("--report-dir", type=Path, default=Path("reports"),
+                     help="where run_summary.md is written")  # fmt: skip
     run.add_argument("--no-model", action="store_true", help="rules only: skip the semantic model")
+    bn = sub.add_parser(
+        "bench", help="Throughput, latency, held-out quality -> reports/benchmarks.*"
+    )
+    bn.add_argument("--quick", action="store_true", help="smaller sizes (smoke test)")
+    bn.add_argument("--out", type=Path, default=Path("reports"))
     ev = sub.add_parser("eval", help="Held-out evaluation: rules-only vs rules+model ablation.")
     ev.add_argument("--calls", type=int, default=4000, help="calls per evaluation split")
     ev.add_argument("--out", type=Path, default=Path("reports"))
@@ -58,6 +65,9 @@ def _parse_specs(raw: list[str]) -> list[tuple[str, int]]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Parse arguments and dispatch. Returns a process exit code."""
+    from voiceguard import log
+
+    log.configure("WARNING")
     parser = _build_parser()
     args = parser.parse_args(argv)
     if args.command is None:
@@ -93,6 +103,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_run(args)
     if args.command == "eval":
         return _cmd_eval(args)
+    if args.command == "bench":
+        from voiceguard.bench import run_bench
+
+        rep = run_bench(cfg, args.out, quick=args.quick)
+        sys.stdout.write((args.out / "benchmarks.md").read_text(encoding="utf-8"))
+        return 0 if rep else 1
     if args.command == "verify-audit":
         return _cmd_verify(args)
     return 2
@@ -110,12 +126,14 @@ def _cmd_run(args: argparse.Namespace) -> int:
     cfg = load_config(args.config)
     out = sys.stdout.write
     scorer = None
+    train_s: float | None = None
     if not args.no_model and cfg.engine.semantic_model.enabled:
         from voiceguard.semantic import train_scorer
 
         t_train = time.perf_counter()
         scorer = train_scorer(cfg)
-        out(f"semantic model trained in {time.perf_counter() - t_train:.1f}s "
+        train_s = round(time.perf_counter() - t_train, 1)
+        out(f"semantic model trained in {train_s}s "
             f"(train/tune splits only)\n")  # fmt: skip
     res = run_batch(
         args.events, args.world, args.out, config_path=args.config, workers=workers,
@@ -142,7 +160,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 f"  {p:<6} {r['tp']:4d} {r['fp']:4d} {r['fn']:4d}   "
                 f"{r['precision']:.3f}     {r['recall']:.3f}    {sem}\n"
             )
-    out(f"\nelapsed: {time.perf_counter() - start:.1f}s (outputs in {args.out}/)\n")
+    elapsed = time.perf_counter() - start
+    out(f"\nelapsed: {elapsed:.1f}s (outputs in {args.out}/)\n")
+    _write_run_summary(args.report_dir, s, workers, elapsed, train_s)
     return 0 if s["audit"]["chain_ok"] else 1
 
 
@@ -169,3 +189,38 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     report = run_evaluation(cfg, calls=args.calls, out_dir=args.out)
     sys.stdout.write(report["markdown"])
     return 0
+
+
+def _write_run_summary(
+    out_dir: Path, s: dict[str, object], workers: int, elapsed: float, train_s: float | None
+) -> None:
+    """``reports/run_summary.md``-style digest of one ``run`` (written next to the outputs)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    lat = s["latency_ms"]
+    aud = s["audit"]
+    lines = [
+        "# make run summary",
+        "",
+        f"- calls audited: {s['calls']}",
+        f"- verdicts: {s['status']}",
+        f"- elapsed (total, incl. model training): {elapsed:.1f} s; model training: {train_s} s",
+        f"- workers: {workers}",
+        f"- per-call latency ms: {lat}",
+        f"- audit chain ok: {aud['chain_ok']} ({aud['rows']} rows, head {aud['head']})",  # type: ignore[index]
+        f"- config hash: {s['config_hash']}",
+    ]
+    gt = s.get("vs_ground_truth")
+    if isinstance(gt, dict):
+        lines += [
+            "",
+            "| policy | tp | fp | fn | precision | recall | sem-only caught/flagged/total |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for p, r in gt.items():
+            sem = f"{r['semantic_only_caught']}/{r['semantic_only_flagged']}"
+            sem += f"/{r['semantic_only_total']}"
+            lines.append(
+                f"| {p} | {r['tp']} | {r['fp']} | {r['fn']} | {r['precision']} | {r['recall']} "
+                f"| {sem} |"
+            )
+    (out_dir / "run_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

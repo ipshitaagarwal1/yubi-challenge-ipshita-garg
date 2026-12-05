@@ -1,0 +1,80 @@
+{
+ "tests": 408,
+ "failed": 0,
+ "skipped": 0,
+ "line_coverage_percent": 90.0,
+ "invariants": {
+  "INV-1": {
+   "name": "Total coverage",
+   "passed": 4,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-2": {
+   "name": "Idempotency",
+   "passed": 1,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-3": {
+   "name": "Order independence",
+   "passed": 2,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-4": {
+   "name": "Determinism",
+   "passed": 4,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-5": {
+   "name": "No false negatives (CRITICAL)",
+   "passed": 4,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-6": {
+   "name": "Monotonic severity",
+   "passed": 7,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-7": {
+   "name": "Fail-closed",
+   "passed": 24,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-8": {
+   "name": "LLM cannot override rules",
+   "passed": 7,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-9": {
+   "name": "Audit integrity",
+   "passed": 15,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-10": {
+   "name": "Evidence validity",
+   "passed": 4,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-11": {
+   "name": "Bounded state",
+   "passed": 7,
+   "failed": 0,
+   "status": "PASS"
+  },
+  "INV-12": {
+   "name": "Masked PII not flagged",
+   "passed": 6,
+   "failed": 0,
+   "status": "PASS"
+  }
+ }
+}

@@ -65,8 +65,9 @@ def test_cli_generate(tmp_path: Path, capsys: object) -> None:
     )
 
 
-def test_cli_run_and_no_command(capsys: object) -> None:
-    assert main(["--config", str(CONFIG_PATH), "run"]) == 0
+def test_cli_run_and_no_command(capsys: object, tmp_path: Path) -> None:
+    out = str(tmp_path)
+    assert main(["--config", str(CONFIG_PATH), "run", "--out", out, "--report-dir", out]) == 0
     assert main(["--config", str(CONFIG_PATH)]) == 2
 
 

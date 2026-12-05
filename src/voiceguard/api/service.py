@@ -18,11 +18,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from voiceguard import log
 from voiceguard.audit import AuditLog
 from voiceguard.engine import Engine
 from voiceguard.ingest import Ingestor, MemoryDeadLetters
 from voiceguard.models import CallRecord, Status, Verdict, Violation
 from voiceguard.monitors.runner import CallMonitorSet
+
+_LOG = log.get("api")
 
 
 @dataclass
@@ -72,6 +75,16 @@ class Service:
             self.verdicts.popitem(last=False)  # the audit log still holds it
         self.audit.append_many([v])
         self.stats["calls_finished"] += 1
+        _LOG.info(
+            "call_finalised",
+            extra={
+                "call_id": v.call_id,
+                "status": v.status.value,
+                "risk": v.risk_score,
+                "policies": sorted({x.policy_id for x in v.violations}),
+                "latency_ms": round(v.processing_latency_ms, 3),
+            },
+        )
         return v
 
     # -- queries -----------------------------------------------------------------------

@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from voiceguard import __version__
+from voiceguard import __version__, log
 from voiceguard.api.service import Service, open_audit, parse_body
 from voiceguard.config.loader import load_config
 from voiceguard.config.schema import AppConfig
@@ -50,7 +50,9 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> Any:
+        log.configure("INFO")
         holder["svc"] = build()
+        log.get("api").info("started", extra={"config_hash": cfg.version_hash})
         yield
         holder["svc"].audit.close()
 

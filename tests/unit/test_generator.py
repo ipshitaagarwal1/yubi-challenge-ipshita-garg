@@ -209,3 +209,24 @@ def test_settings_follow_config_edits(config: object) -> None:
         assert (narrow.window_start <= local < narrow.window_end) == ("P03" not in c.truth.policies)
         bad += "P03" in c.truth.policies
     assert bad > 0
+
+
+@pytest.mark.parametrize(("split", "index"), [("test", 9209), ("train", 10679), ("sample", 6133)])
+def test_labelled_segment_survives_p02_never_verified(
+    split: str, index: int, gen_settings: GenSettings
+) -> None:
+    """Regression: these seeds once crashed because P02 'never verified' deleted the verify_ask
+    step that another injector had already used to host its labelled segment."""
+    call = generate_call(call_seed(split, index), split, gen_settings)
+    turns = {e.seq: e for e in call.events if e.type == "turn"}  # type: ignore[attr-defined]
+    for v in call.truth.violations:
+        if v.source == "turn_text":
+            assert turns[v.turn_seq].text[v.start : v.end]  # type: ignore[attr-defined]
+
+
+def test_p02_never_verified_combines_with_every_other_injector(gen_settings: GenSettings) -> None:
+    for other in ("P05", "P07", "P06", "P08", "P09", "P14"):
+        for i in range(120):
+            generate_call(
+                call_seed("test", 900_000 + i), "test", gen_settings, {"P02": True, other: True}
+            )

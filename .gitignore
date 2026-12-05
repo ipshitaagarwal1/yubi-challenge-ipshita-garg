@@ -12,3 +12,5 @@ coverage.xml
 dist/
 build/
 out/
+reports/junit.xml
+reports/coverage.json

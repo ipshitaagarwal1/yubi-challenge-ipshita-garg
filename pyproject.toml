@@ -67,6 +67,7 @@ ignore_missing_imports = true
 # Normaliser maps curly quotes/dashes on purpose: the "ambiguous" characters are the point.
 "src/voiceguard/normalize/text.py" = ["RUF001"]
 "src/voiceguard/reconcile/extract.py" = ["E501"]
-"src/voiceguard/semantic/evaluate.py" = ["E501"]  # markdown report strings
+"src/voiceguard/semantic/evaluate.py" = ["E501"]
+"src/voiceguard/bench.py" = ["E501"]  # markdown report strings
 "src/voiceguard/api/app.py" = ["E501"]
 "src/voiceguard/dashboard/app.py" = ["E501"]

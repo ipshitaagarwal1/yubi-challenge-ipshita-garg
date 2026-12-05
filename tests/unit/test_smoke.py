@@ -18,6 +18,19 @@ def test_run_command_audits_the_committed_sample(
     capsys: pytest.CaptureFixture[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(REPO_ROOT)
-    assert main(["--config", str(CONFIG_PATH), "run", "--out", str(tmp_path)]) == 0
+    assert (
+        main(
+            [
+                "--config",
+                str(CONFIG_PATH),
+                "run",
+                "--out",
+                str(tmp_path),
+                "--report-dir",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
     out = capsys.readouterr().out
     assert "audited 2000 calls" in out and "audit chain         : OK" in out

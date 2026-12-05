@@ -659,9 +659,15 @@ class _Builder:
             self._swap_seg(dues, self.verify_ok_seg, self.say("verify_mismatch"))
             self.label("P02", dues, self.dues_seg, slot="amount", mutations=[variant])
         else:
-            self.steps = [
-                s for s in self.steps if s.tag not in ("verify_ask", "dob", "verify", "fetch")
-            ]
+            gone = ("verify_ask", "dob", "verify", "fetch")
+            # Another injector may already have hosted a labelled segment in a step that is
+            # about to vanish; move it (deterministically, no RNG draw) into the dues turn.
+            for lab in self.labels:
+                if lab.step is not None and lab.step.tag in gone and lab.seg is not None:
+                    lab.step.segs = [g for g in lab.step.segs if g is not lab.seg]
+                    dues.segs.append(lab.seg)
+                    lab.step = dues
+            self.steps = [s for s in self.steps if s.tag not in gone]
             dues.segs = [g for g in dues.segs if g is not self.verify_ok_seg]
             self.label("P02", dues, self.dues_seg, slot="amount", mutations=[variant])
 
