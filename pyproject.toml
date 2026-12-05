@@ -59,3 +59,5 @@ plugins = ["pydantic.mypy"]
 [tool.ruff.lint.per-file-ignores]
 # Phrase banks are data: long natural-language strings are clearer than wrapped ones.
 "src/voiceguard/sim/phrases.py" = ["E501"]
+# Normaliser maps curly quotes/dashes on purpose: the "ambiguous" characters are the point.
+"src/voiceguard/normalize/text.py" = ["RUF001"]

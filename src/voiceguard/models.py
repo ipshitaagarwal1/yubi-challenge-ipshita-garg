@@ -65,7 +65,12 @@ class _Event(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     call_id: str = Field(min_length=1, max_length=128)
-    seq: int = Field(ge=0, description="Monotonic per-call sequence number; call_started is 0.")
+    seq: int = Field(
+        ge=0,
+        le=1_000_000,
+        description="Monotonic per-call sequence number; call_started is 0. Upper bound stops a "
+        "hostile seq from pinning a reorder buffer open.",
+    )
 
 
 class ConsentFlags(BaseModel):
@@ -147,12 +152,23 @@ def parse_event(raw: str | bytes | dict[str, Any]) -> CallStarted | Turn | ToolC
 
 
 class CallRecord(BaseModel):
-    """All events of one call, ordered by ``seq`` (assembled by the ingestion layer)."""
+    """All events of one call, ordered by ``seq`` (assembled by the ingestion layer).
+
+    ``gaps`` are inclusive ``(first_seq, last_seq)`` ranges that were never received (or were
+    malformed). A record with gaps or without ``call_ended`` can never be a clean PASS.
+    """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     call_id: str
     events: tuple[CallStarted | Turn | ToolCall | CallEnded, ...]
+    truncated: bool = False
+    gaps: tuple[tuple[int, int], ...] = ()
+    corrupt_events: int = 0
+
+    @property
+    def complete(self) -> bool:
+        return not self.truncated and not self.gaps and self.corrupt_events == 0
 
     @property
     def started(self) -> CallStarted | None:
@@ -229,6 +245,16 @@ class Violation(BaseModel):
     detector: str
     confidence: float = Field(ge=0.0, le=1.0)
     message: str = ""
+
+
+class ReviewFlag(BaseModel):
+    """A reason a human should look at the call. ``policy_id`` is ``*`` for engine-level reasons."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    policy_id: str
+    reason: str
+    turn_seq: int = Field(default=0, ge=0)
 
 
 class Verdict(BaseModel):
