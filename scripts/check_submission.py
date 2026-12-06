@@ -32,7 +32,7 @@ PLACEHOLDERS = {
 }
 # Not measurements: the problem statement's scenario ("10x", "1M calls/day"), version strings.
 STRUCTURAL = {"1M", "10", "3.11.18", "1", "2", "3", "4", "5", "6", "7", "8", "12", "14"}
-NAMED = re.compile(r"(INV-\d+(\.\.INV-\d+)?|P\d\d|/v1/|\d+\.\s|SHA-256|Opus \d+\.\d+)")
+NAMED = re.compile(r"(INV-\d+(\.\.INV-\d+)?|P\d\d|/v1/|\d+\.\s|SHA-256|(?:Opus|Sonnet|Haiku|Fable) \d+(?:\.\d+)?)")
 
 
 def report_numbers() -> list[float]:
